@@ -248,7 +248,7 @@ export class BridgeModal {
 
     this.panel.querySelector('#close-bridge-modal')?.addEventListener('click', () => this.close());
     this.panel.querySelector('#launch-mock-tm-btn')?.addEventListener('click', () => {
-      window.open('/mock-trackman.html', 'openfairwayMockTM', 'width=1060,height=700');
+      window.open(`${import.meta.env.BASE_URL}mock-trackman.html`, 'openfairwayMockTM', 'width=1060,height=700');
       this.statusText = 'Opened Mock TrackMan Window! Click "Start Screen Capture" and share that window or tab.';
       this.render();
     });
