@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mock TrackMan Fitting Readout — OpenFairway Bridge Tester</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230d1d16'/%3E%3Cpath d='M12 25V7l12 5-12 5' fill='%23ff5a36'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Outfit:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0d131a;
+        color: #f8fafc;
+        font-family: 'Outfit', system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid #22303e;
+        padding-bottom: 14px;
+        margin-bottom: 18px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .badge {
+        background: #ff5a36;
+        color: #fff;
+        font-weight: 800;
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        letter-spacing: 0.08em;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        letter-spacing: 0.02em;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      button {
+        background: #1b2836;
+        color: #e2e8f0;
+        border: 1px solid #33485e;
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #24364a;
+      }
+      button.primary {
+        background: #25c15a;
+        color: #072010;
+        border-color: #25c15a;
+      }
+      .grid {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .tile {
+        background: #141e29;
+        border: 1px solid #263748;
+        border-radius: 12px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 150px;
+      }
+      .tile-label {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+      .tile-val {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: clamp(38px, 5vw, 64px);
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1;
+        letter-spacing: -0.02em;
+      }
+      footer {
+        margin-top: 14px;
+        color: #64748b;
+        font-size: 13px;
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="badge">TEST READOUT</span>
+        <h1>TrackMan-Style Numeric Bay Display</h1>
+      </div>
+      <div class="controls">
+        <button class="primary" onclick="firePreset('driver')">Driver (167 mph)</button>
+        <button onclick="firePreset('iron7')">7-Iron (120 mph)</button>
+        <button onclick="firePreset('wedge')">Wedge (95 mph)</button>
+        <button onclick="firePreset('draw')">Draw (2.5L / 10L)</button>
+        <button onclick="firePreset('fade')">Fade (2.1R / 11R)</button>
+        <button onclick="firePreset('random')">Random Shot</button>
+        <button id="autoBtn" onclick="toggleAuto()">Auto Shot: OFF</button>
+      </div>
+    </header>
+
+    <main class="grid">
+      <div class="tile">
+        <div class="tile-label">Ball Speed</div>
+        <div class="tile-val" id="ballSpeed">164.2</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Launch Ang.</div>
+        <div class="tile-val" id="launchAngle">11.4</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Launch Dir.</div>
+        <div class="tile-val" id="launchDirection">1.8L</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Spin Rate</div>
+        <div class="tile-val" id="spinRate">2640</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Spin Axis</div>
+        <div class="tile-val" id="spinAxis">5.2R</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Club Speed</div>
+        <div class="tile-val" id="clubSpeed">112.5</div>
+      </div>
+      <div class="tile">
+        <div class="tile-label">Carry (yds)</div>
+        <div class="tile-val" id="carry">272</div>
+      </div>
+    </main>
+
+    <footer>
+      <span>Open this window on a second screen or tab, then share it in OpenFairway's TrackMan Bridge.</span>
+      <span id="shotCount">Shots emitted: 1</span>
+    </footer>
+
+    <script>
+      let count = 1;
+      let autoTimer = null;
+
+      const PRESETS = {
+        driver: { bs: 167.0, vla: 10.9, hla: '0.4R', spin: 2686, axis: '1.8R', cs: 113.8, carry: 275 },
+        iron7: { bs: 120.4, vla: 16.3, hla: '0.8L', spin: 7097, axis: '2.4L', cs: 90.2, carry: 172 },
+        wedge: { bs: 95.6, vla: 26.5, hla: '0.5R', spin: 9650, axis: '1.2L', cs: 78.4, carry: 122 },
+        draw: { bs: 156.2, vla: 12.2, hla: '2.5R', spin: 2750, axis: '10.4L', cs: 107.0, carry: 256 },
+        fade: { bs: 154.8, vla: 12.6, hla: '2.1L', spin: 3120, axis: '11.2R', cs: 106.5, carry: 249 },
+      };
+
+      function applyShot(s) {
+        document.getElementById('ballSpeed').textContent = s.bs.toFixed(1);
+        document.getElementById('launchAngle').textContent = s.vla.toFixed(1);
+        document.getElementById('launchDirection').textContent = s.hla;
+        document.getElementById('spinRate').textContent = String(Math.round(s.spin));
+        document.getElementById('spinAxis').textContent = s.axis;
+        document.getElementById('clubSpeed').textContent = s.cs.toFixed(1);
+        document.getElementById('carry').textContent = String(Math.round(s.carry));
+        count += 1;
+        document.getElementById('shotCount').textContent = `Shots emitted: ${count}`;
+      }
+
+      function firePreset(name) {
+        if (name === 'random') {
+          const bs = 92 + Math.random() * 76;
+          const vla = 10 + (170 - bs) * 0.22 + (Math.random() - 0.5) * 3;
+          const hlaVal = (Math.random() - 0.5) * 6;
+          const axisVal = (Math.random() - 0.5) * 18;
+          const spin = 2400 + (170 - bs) * 95 + (Math.random() - 0.5) * 600;
+          applyShot({
+            bs,
+            vla,
+            hla: `${Math.abs(hlaVal).toFixed(1)}${hlaVal < 0 ? 'L' : 'R'}`,
+            spin,
+            axis: `${Math.abs(axisVal).toFixed(1)}${axisVal < 0 ? 'L' : 'R'}`,
+            cs: bs / 1.46,
+            carry: bs * 1.62,
+          });
+          return;
+        }
+        const p = PRESETS[name];
+        const jitter = (Math.random() - 0.5) * 1.4;
+        applyShot({ ...p, bs: p.bs + jitter, spin: p.spin + jitter * 45 });
+      }
+
+      function toggleAuto() {
+        const btn = document.getElementById('autoBtn');
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          btn.textContent = 'Auto Shot: OFF';
+        } else {
+          autoTimer = setInterval(() => firePreset('random'), 4500);
+          btn.textContent = 'Auto Shot: ON (4.5s)';
+        }
+      }
+    </script>
+  </body>
+</html>
